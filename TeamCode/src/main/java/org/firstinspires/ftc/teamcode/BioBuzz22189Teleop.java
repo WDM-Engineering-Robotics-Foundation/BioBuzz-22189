@@ -47,9 +47,9 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
  * we will also need to adjust the "PIDF" coefficients with some that are a better fit for our application.
  */
 
-@TeleOp(name = "Mec BioBuzz StarterBot Teleop", group = "StarterBot")
+@TeleOp(name = "Mec BioBuzz 22189 Teleop", group = "StarterBot")
 //@Disabled
-public class BioBuzzStarterbotTeleopMecanum extends OpMode {
+public class BioBuzz22189Teleop extends OpMode {
 
     // Declare OpMode members.
     private DcMotor leftFrontDrive = null;
@@ -185,6 +185,11 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
      */
     @Override
     public void loop() {
+//        if (gamepad1.right_bumper) {
+//            launcher.setPower(1);
+//        } else {
+//            launcher.setPower(0);
+//        }
         /*
          * Here we call a function called mecanumDrive. The mecanumDrive function takes the input from
          * the joysticks, and applies power to the drive motors to move the robot as requested
@@ -221,9 +226,10 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
          * variable before we write it to our motor and servos.
          */
 
-        intake.setPower(intakePower);
-        leftIntakeServo.setPower(intakePower);
-        rightIntakeServo.setPower(intakePower);
+
+            intake.setPower(intakePower);
+            leftIntakeServo.setPower(intakePower);
+            rightIntakeServo.setPower(intakePower);
 
         /*
          * Show motor powers on the Driver Station via telemetry.
@@ -277,9 +283,15 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         if (gamepad1.right_bumper) {
             launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
         } else {
-            launcher.setVelocity(0);
+            launcher.setPower(0);
         }
 
+        if (gamepad1.x && launcher.getVelocity() >= LAUNCHER_MIN_VELOCITY) {
+            windmillServo.setPower(-1);
+            intakePower += 0.5;
+        } else {
+            windmillServo.setPower(0);
+        }
         /*
          * Here we ask if the driver is currently pressing the right bumper, AND the launcher is
          * spinning fast enough to make a successful shot. If it is, then we will turn on the
@@ -287,11 +299,11 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
          * add some power to the intake power. This can sometimes help dislodge stuck elements from
          * inside the hopper.
          */
-        if (gamepad1.right_bumper && launcher.getVelocity() > LAUNCHER_MIN_VELOCITY) {
-            windmillServo.setPower(1);
-            intakePower += 0.5;
-        } else {
-            windmillServo.setPower(0);
-        }
+//        if (gamepad1.left_bumper && launcher.getVelocity() > LAUNCHER_MIN_VELOCITY) {
+//            intakePower += 0.5;
+//        } else {
+//            intakePower += 0;
+//        }
+
     }
 }

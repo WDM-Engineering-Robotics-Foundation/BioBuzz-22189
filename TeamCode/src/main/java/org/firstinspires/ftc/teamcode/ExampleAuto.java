@@ -14,6 +14,7 @@ public class ExampleAuto extends LinearOpMode {
 
         autoActions.shoot(5_000);
         // 24 is a PLACEHOLDER - please find the correct value for your robot
-        autoActions.driveForward(1.0,24);
+        //autoActions.driveForward(1.0,3000);
+        autoActions.MoveForward(-0.5,400);
     }
 }

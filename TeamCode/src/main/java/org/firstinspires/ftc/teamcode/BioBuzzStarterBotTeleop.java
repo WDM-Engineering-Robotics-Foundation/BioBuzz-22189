@@ -25,6 +25,7 @@ package org.firstinspires.ftc.teamcode;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -50,7 +51,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
  */
 
 @TeleOp(name = "BioBuzz StarterBot Teleop", group = "StarterBot")
-//@Disabled
+@Disabled
 public class BioBuzzStarterBotTeleop extends OpMode {
 
     // Declare motors and servos
@@ -253,9 +254,9 @@ public class BioBuzzStarterBotTeleop extends OpMode {
          * Otherwise, we start spinning the launcher down.
          */
         if (gamepad1.right_bumper) {
-            launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
+            launcher.setPower(1);
         } else {
-            launcher.setVelocity(0);
+            launcher.setPower(0);
         }
 
         /*

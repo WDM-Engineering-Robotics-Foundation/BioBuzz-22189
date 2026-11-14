@@ -83,7 +83,7 @@ public class AutoActions {
          * servos work to pull elements into the intake.
          */
         rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
-        windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
+        windmillServo.setDirection(DcMotorSimple.Direction.FORWARD);
     }
 
     // void = no return value
@@ -122,6 +122,41 @@ public class AutoActions {
         windmillServo.setPower(0);
         launcher.setVelocity(0);
     }
+    public void MoveForward(double power,double time){
+        leftBackDrive.setPower(power);
+        rightBackDrive.setPower(power);
+        leftFrontDrive.setPower(power);
+        rightFrontDrive.setPower(power);
+        waitMillis(1000);
+        leftBackDrive.setPower(0);
+        rightBackDrive.setPower(0);
+        leftFrontDrive.setPower(0);
+        rightFrontDrive.setPower(0);
+    }
+    public void MoveReverse(double power,double time){
+        leftBackDrive.setPower(-power);
+        rightBackDrive.setPower(-power);
+        leftFrontDrive.setPower(-power);
+        rightFrontDrive.setPower(-power);
+        waitMillis(1000);
+        leftBackDrive.setPower(0);
+        rightBackDrive.setPower(0);
+        leftFrontDrive.setPower(0);
+        rightFrontDrive.setPower(0);
+    }
+    public void MoveLeft(double power,double time){
+        leftBackDrive.setPower(power);
+        rightBackDrive.setPower(-power);
+        leftFrontDrive.setPower(-power);
+        rightFrontDrive.setPower(power);
+        waitMillis(1000);
+        leftBackDrive.setPower(0);
+        rightBackDrive.setPower(0);
+        leftFrontDrive.setPower(0);
+        rightFrontDrive.setPower(0);
+    }
+
+
 
     private void waitMillis(long millis) {
         try {
