@@ -31,6 +31,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 /*
  * This file includes a teleop (driver-controlled) file for the goBILDA® StarterBot with Mecanum
@@ -50,6 +51,19 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 @TeleOp(name = "Mec BioBuzz 22189 Teleop", group = "StarterBot")
 //@Disabled
 public class BioBuzz22189Teleop extends OpMode {
+    private ElapsedTime timer = new ElapsedTime();
+
+    private WindmillState windmillState = WindmillState.STOPPED;
+    /** windmill time is amount of time it switches*/
+    private static final double WINDMILL_TIME = 3;
+    private enum WindmillState {
+        /** Button is held and windmill is spinning*/
+        SPINNING,
+        /**Button is held but windmill is stopped*/
+        WAITING,
+        /**Button is not held and windmill is stopped*/
+        STOPPED,
+    }
 
     // Declare OpMode members.
     private DcMotor leftFrontDrive = null;
@@ -73,8 +87,8 @@ public class BioBuzz22189Teleop extends OpMode {
      * in the launch() function to only run the windmill servo when the motor is spinning fast
      * enough to make a successful throw.
      */
-    public final int LAUNCHER_TARGET_VELOCITY = 1250; //2678 RPM
-    public final int LAUNCHER_MIN_VELOCITY = 1200; //2571 RPM
+    public final int LAUNCHER_TARGET_VELOCITY = 1600 ; //2678 RPM 1250 1800
+    public final int LAUNCHER_MIN_VELOCITY = 1500; //2571 RPM 1200 1700
 
 
     /*
@@ -213,8 +227,16 @@ public class BioBuzz22189Teleop extends OpMode {
          * We use this technique (creating a variable, and setting it to our control inputs) to
          * allow us to avoid setting the same motors/servos power more than once per loop. That can
          * create erratic behavior.
+         * Changed Right Trigger to Left Bumpper
          */
-        intakePower = gamepad1.right_trigger - gamepad1.left_trigger;
+        intakePower = 0;
+        if (gamepad1.left_trigger_pressed) {
+            intakePower -= 1;
+        }
+        if (gamepad1.left_bumper) {
+            intakePower += 1;
+        }
+        //intakePower = gamepad1.right_trigger - gamepad1.left_trigger;
 
         launch();
 
@@ -271,7 +293,7 @@ public class BioBuzz22189Teleop extends OpMode {
         rightBackDrive.setPower(rightBackPower);
     }
 
-    void launch() {
+    void   launch() {
         /*
          * Calling gamepad1.right_bumper returns a boolean which will be true if the bumper is
          * held down, and false if it is not. Notably, this will continue to be true for every
@@ -282,15 +304,33 @@ public class BioBuzz22189Teleop extends OpMode {
          */
         if (gamepad1.right_bumper) {
             launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
+
         } else {
             launcher.setPower(0);
         }
-
+        // add to presentation with planning sheet
         if (gamepad1.x && launcher.getVelocity() >= LAUNCHER_MIN_VELOCITY) {
-            windmillServo.setPower(-1);
-            intakePower += 0.5;
+            if (windmillState == WindmillState.WAITING){
+                if (timer.seconds()>=WINDMILL_TIME){
+                    timer.reset();
+                    windmillServo.setPower(-1);
+                    windmillState = WindmillState.SPINNING;
+                }
+            } else if (windmillState== WindmillState.STOPPED) {
+                windmillServo.setPower(-1);
+                windmillState= WindmillState.SPINNING;
+                timer.reset();
+            } else if (windmillState== WindmillState.SPINNING) {
+                if (timer.seconds()>= WINDMILL_TIME){
+                    timer.reset();
+                    windmillServo.setPower(0);
+                    windmillState= WindmillState.WAITING;
+                }
+            }
+
         } else {
             windmillServo.setPower(0);
+            windmillState = WindmillState.STOPPED;
         }
         /*
          * Here we ask if the driver is currently pressing the right bumper, AND the launcher is

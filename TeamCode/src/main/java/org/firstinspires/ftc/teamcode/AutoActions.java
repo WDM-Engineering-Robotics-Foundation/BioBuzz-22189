@@ -9,6 +9,8 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+
 public class AutoActions {
 
     private DcMotor leftFrontDrive = null;
@@ -21,8 +23,17 @@ public class AutoActions {
     private CRServo rightIntakeServo = null;
     private CRServo windmillServo = null;
 
+    private AprilTagCamera camera;
+
     public final int LAUNCHER_TARGET_VELOCITY = 1250; //2678 RPM
     public final int LAUNCHER_MIN_VELOCITY = 1200; //2571 RPM
+
+    public final double ENCODER_TICKS_PER_REV = 537.7;
+
+    public final double WHEEL_DIAMETER_INCHES = 104 / DistanceUnit.mmPerInch;
+
+    public final double TICKS_PER_INCH = ENCODER_TICKS_PER_REV / (WHEEL_DIAMETER_INCHES * Math.PI);
+
 
     // Constructor - runs to "initialize" the file
     public AutoActions(HardwareMap hardwareMap) {
@@ -36,6 +47,7 @@ public class AutoActions {
         leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
 
+        camera = new AprilTagCamera(hardwareMap);
         /*
          * To drive forward, most robots need the motor on one side to be reversed,
          * because the axles point in opposite directions. Pushing the left stick forward
@@ -87,26 +99,8 @@ public class AutoActions {
     }
 
     // void = no return value
-    public void driveForward(double speed, int ticks) {
-        int startPos = leftFrontDrive.getCurrentPosition();
 
-        leftFrontDrive.setPower(speed);
-        rightFrontDrive.setPower(speed);
-        leftBackDrive.setPower(speed);
-        rightBackDrive.setPower(speed);
 
-        // repeatedly checks if we have gone far enough, stops looping when we have
-        while (leftFrontDrive.getCurrentPosition() < startPos + ticks) {
-            // do nothing
-        }
-        // stop motors
-        leftFrontDrive.setPower(0);
-        rightFrontDrive.setPower(0);
-        leftBackDrive.setPower(0);
-        rightBackDrive.setPower(0);
-
-        // done!
-    }
 
     public void shoot(long milliseconds) {
         launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
@@ -122,48 +116,95 @@ public class AutoActions {
         windmillServo.setPower(0);
         launcher.setVelocity(0);
     }
-    public void MoveForward(double power,double time){
-        leftBackDrive.setPower(power);
-        rightBackDrive.setPower(power);
+
+    public void shootAprilTag(long milliseconds, boolean blueAlliance) {
+        camera.update();
+        if (blueAlliance) {
+            while (!camera.seesAnyOf(38,39,40,41,42,43,44,45)) {
+                camera.update();
+            }
+        } else {
+            while (!camera.seesAnyOf(30,31,32,33,34,35,36,37)) {
+                camera.update();
+            }
+        }
+
+        shoot(milliseconds);
+
+    }
+
+    public void moveForward(double power, double inches ){
+        int startPos = leftFrontDrive.getCurrentPosition();
+        int ticks = (int) (inches * TICKS_PER_INCH);
+
         leftFrontDrive.setPower(power);
         rightFrontDrive.setPower(power);
-        waitMillis(1000);
-        leftBackDrive.setPower(0);
-        rightBackDrive.setPower(0);
+        leftBackDrive.setPower(power);
+        rightBackDrive.setPower(power);
+
+        // repeatedly checks if we have gone far enough, stops looping when we have
+        while (leftFrontDrive.getCurrentPosition() < startPos + ticks) {
+            // do nothing
+        }
+        // stop motors
         leftFrontDrive.setPower(0);
         rightFrontDrive.setPower(0);
+        leftBackDrive.setPower(0);
+        rightBackDrive.setPower(0);
     }
-    public void MoveReverse(double power,double time){
+    public void moveBack(double power, double inches){
+        int startPos = rightBackDrive.getCurrentPosition();
+        int ticks = (int) (inches * TICKS_PER_INCH);
         leftBackDrive.setPower(-power);
         rightBackDrive.setPower(-power);
         leftFrontDrive.setPower(-power);
         rightFrontDrive.setPower(-power);
-        waitMillis(1000);
+        while (rightBackDrive.getCurrentPosition() > startPos - ticks ){
+            //do nothing
+        }
         leftBackDrive.setPower(0);
         rightBackDrive.setPower(0);
         leftFrontDrive.setPower(0);
         rightFrontDrive.setPower(0);
     }
-    public void MoveLeft(double power,double time){
-        leftBackDrive.setPower(power);
-        rightBackDrive.setPower(-power);
-        leftFrontDrive.setPower(-power);
-        rightFrontDrive.setPower(power);
-        waitMillis(1000);
-        leftBackDrive.setPower(0);
-        rightBackDrive.setPower(0);
-        leftFrontDrive.setPower(0);
-        rightFrontDrive.setPower(0);
-    }
-
-
-
     private void waitMillis(long millis) {
         try {
             Thread.sleep(millis);
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public void moveLeft(double power,double inches) {
+        int startPos = leftBackDrive.getCurrentPosition();
+        int ticks = (int) (inches * TICKS_PER_INCH);
+        leftBackDrive.setPower(power);
+        rightBackDrive.setPower(-power);
+        leftFrontDrive.setPower(-power);
+        rightFrontDrive.setPower(power);
+        while (leftBackDrive.getCurrentPosition() < startPos + ticks) {
+            //do nothing
+        }
+        leftBackDrive.setPower(0);
+        rightBackDrive.setPower(0);
+        leftFrontDrive.setPower(0);
+        rightFrontDrive.setPower(0);
+    }
+
+    public void moveRight(double power,double inches) {
+        int startPos = rightBackDrive.getCurrentPosition();
+        int ticks = (int) (inches * TICKS_PER_INCH);
+        leftBackDrive.setPower(-power);
+        rightBackDrive.setPower(power);
+        leftFrontDrive.setPower(power);
+        rightFrontDrive.setPower(-power);
+        while (rightBackDrive.getCurrentPosition() < startPos + ticks) {
+            //do nothing
+        }
+        leftBackDrive.setPower(0);
+        rightBackDrive.setPower(0);
+        leftFrontDrive.setPower(0);
+        rightFrontDrive.setPower(0);
     }
 
 }

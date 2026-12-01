@@ -3,8 +3,8 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-@Autonomous(name="Linear auto example")
-public class ExampleAuto extends LinearOpMode {
+@Autonomous(name="Shoot n' Leave")
+public class ShootAndLeaveAuto extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         // initialize out auto actions and put them in a var
@@ -15,6 +15,7 @@ public class ExampleAuto extends LinearOpMode {
         autoActions.shoot(5_000);
         // 24 is a PLACEHOLDER - please find the correct value for your robot
         //autoActions.driveForward(1.0,3000);
-        autoActions.MoveForward(-0.5,400);
+        autoActions.moveForward(0.5,50);
     }
+
 }

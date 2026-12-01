@@ -198,8 +198,9 @@ public class BioBuzzStarterBotTeleop extends OpMode {
          * We use this technique (creating a variable, and setting it to our control inputs) to
          * allow us to avoid setting the same motors/servos power more than once per loop. That can
          * create erratic behavior.
+         * Changed from Right Trigger to Left Bumber.
          */
-        intakePower = gamepad1.right_trigger - gamepad1.left_trigger;
+        intakePower = gamepad1.left_trigger - gamepad1.right_trigger;
 
         /*
          * The launch() function handles setting motor velocity, and running the windmill servo
