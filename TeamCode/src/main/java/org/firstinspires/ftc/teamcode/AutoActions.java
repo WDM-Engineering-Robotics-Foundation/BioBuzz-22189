@@ -23,6 +23,7 @@ public class AutoActions {
     private CRServo rightIntakeServo = null;
     private CRServo windmillServo = null;
 
+    // april tag camera, handles vision logic
     private AprilTagCamera camera;
 
     public final int LAUNCHER_TARGET_VELOCITY = 1250; //2678 RPM
